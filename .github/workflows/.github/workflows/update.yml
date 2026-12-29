@@ -1,0 +1,37 @@
+name: Auto Update TW Stocks
+
+on:
+  schedule:
+    # UTC 08:30 = 台灣時間 16:30（週一至週五）
+    - cron: '30 8 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run fetch script
+        run: python fetch_stocks.py
+
+      - name: Commit and push updated JSON
+        run: |
+          if [ -f latest_stocks.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add latest_stocks.json
+            git diff --staged --quiet || (git commit -m "chore: update TWSE/TPEx stock data" && git push)
+          fi
