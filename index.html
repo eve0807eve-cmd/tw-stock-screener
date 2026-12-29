@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>台股盤後選股篩選器｜上市＋上櫃</title>
+  <title>台股盤後選股篩選器 | 上市 + 上櫃</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -27,50 +27,263 @@
       --down: #16a34a;
       --badge: #0284c7;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
       background: var(--bg);
       color: var(--text);
+      padding: 20px;
       line-height: 1.5;
     }
-    .container { max-width: 1200px; margin: 0 auto; padding: 20px 16px 40px; }
+    .container { max-width: 1100px; margin: 0 auto; }
     header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
     }
-    h1 { margin: 0; font-size: 1.45rem; }
-    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .title-group h1 { font-size: 1.4rem; margin-bottom: 4px; }
     .badge {
-      display: inline-block; padding: 4px 10px; border-radius: 999px;
-      background: rgba(56, 189, 248, 0.16); color: var(--accent);
-      font-size: 0.85rem; font-weight: 600;
+      display: inline-block;
+      background: rgba(14, 165, 233, 0.15);
+      color: var(--accent);
+      border: 1px solid var(--badge);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.82rem;
     }
-    .controls {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px; margin-bottom: 16px;
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;
-    }
-    .control-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
-    input[type="text"], select, input[type="number"] {
-      width: 100%; padding: 8px 10px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      font-size: 0.95rem;
-    }
-    input[type="range"] { width: 100%; }
-    .toggle-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 0.92rem; }
     .btn {
-      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); cursor: pointer; font-size: 0.9rem;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
     }
     .btn:hover { border-color: var(--accent); }
-    .stats {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px; margin-bottom: 16px;
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 16px;
     }
-    .stat-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px 14px;
+    .control-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.92rem;
     }
-    .stat-
+    input[type="number"], input[type="text"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.9rem;
+    }
+    input[type="number"] { width: 72px; }
+    input[type="text"] { width: 160px; }
+    .summary {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .summary strong { color: var(--text); }
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+    }
+    .up { color: var(--up); font-weight: 600; }
+    .down { color: var(--down); font-weight: 600; }
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>台股盤後選股篩選器｜上市＋上櫃</h1>
+        <span class="badge" id="statusBadge">資料載入中...</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="reloadBtn">重新載入資料</button>
+        <button class="btn" id="themeBtn">切換淺色／深色</button>
+      </div>
+    </header>
+
+    <div class="controls">
+      <label class="control-item">
+        成交量倍數 ≥
+        <input type="number" id="volRatioInput" value="1.5" step="0.1" min="0" />
+      </label>
+      <label class="control-item">
+        <input type="checkbox" id="ma5RisingChk" checked />
+        五日線上揚
+      </label>
+      <label class="control-item">
+        <input type="checkbox" id="aboveMa5Chk" checked />
+        K棒站上五日線
+      </label>
+      <label class="control-item">
+        搜尋：
+        <input type="text" id="searchInput" placeholder="代號或股名" />
+      </label>
+    </div>
+
+    <div class="summary">
+      <span>符合條件：<strong id="matchCount">0</strong> 檔</span>
+      <span>資料庫總檔數：<strong id="totalCount">0</strong> 檔</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>代號</th>
+            <th>名稱</th>
+            <th>市場</th>
+            <th>收盤價</th>
+            <th>五日線 (5MA)</th>
+            <th>量比</th>
+            <th>條件狀態</th>
+          </tr>
+        </thead>
+        <tbody id="stockTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const sampleData = [
+      { code: "2330", name: "台積電", market: "上市", close: 1085, ma5: 1068, volRatio: 1.72, isMa5Rising: true, isAboveMa5: true },
+      { code: "2308", name: "台達電", market: "上市", close: 412, ma5: 405, volRatio: 1.85, isMa5Rising: true, isAboveMa5: true },
+      { code: "2382", name: "廣達", market: "上市", close: 295, ma5: 290, volRatio: 1.61, isMa5Rising: true, isAboveMa5: true },
+      { code: "3081", name: "聯亞", market: "上櫃", close: 368, ma5: 355, volRatio: 2.15, isMa5Rising: true, isAboveMa5: true },
+      { code: "3363", name: "上詮", market: "上櫃", close: 242, ma5: 248, volRatio: 1.10, isMa5Rising: false, isAboveMa5: false }
+    ];
+
+    let allStocks = [];
+
+    const els = {
+      statusBadge: document.getElementById("statusBadge"),
+      volRatioInput: document.getElementById("volRatioInput"),
+      ma5RisingChk: document.getElementById("ma5RisingChk"),
+      aboveMa5Chk: document.getElementById("aboveMa5Chk"),
+      searchInput: document.getElementById("searchInput"),
+      matchCount: document.getElementById("matchCount"),
+      totalCount: document.getElementById("totalCount"),
+      stockTbody: document.getElementById("stockTbody"),
+      reloadBtn: document.getElementById("reloadBtn"),
+      themeBtn: document.getElementById("themeBtn")
+    };
+
+    function getVolRatio(s) {
+      return Number(s.volRatio ?? s.volumeRatio ?? s.ratio ?? 0);
+    }
+
+    function render() {
+      const minRatio = parseFloat(els.volRatioInput.value) || 0;
+      const needRising = els.ma5RisingChk.checked;
+      const needAbove = els.aboveMa5Chk.checked;
+      const kw = els.searchInput.value.trim().toLowerCase();
+
+      const filtered = allStocks.filter(s => {
+        const ratio = getVolRatio(s);
+        const rising = Boolean(s.isMa5Rising ?? s.ma5Rising ?? true);
+        const above = Boolean(s.isAboveMa5 ?? (s.close >= s.ma5));
+        const matchKw = !kw || String(s.code || "").toLowerCase().includes(kw) || String(s.name || "").toLowerCase().includes(kw);
+        return ratio >= minRatio && (!needRising || rising) && (!needAbove || above) && matchKw;
+      });
+
+      els.totalCount.textContent = allStocks.length;
+      els.matchCount.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        els.stockTbody.innerHTML = '<tr><td colspan="7" class="empty">目前沒有符合條件的股票，試著放寬條件再看看。</td></tr>';
+        return;
+      }
+
+      els.stockTbody.innerHTML = filtered.slice(0, 300).map(s => {
+        const ratio = getVolRatio(s);
+        const close = Number(s.close ?? 0);
+        const ma5 = Number(s.ma5 ?? 0);
+        const rising = Boolean(s.isMa5Rising ?? s.ma5Rising);
+        const above = Boolean(s.isAboveMa5 ?? (close >= ma5));
+        return `
+          <tr>
+            <td><strong>${s.code || "-"}</strong></td>
+            <td>${s.name || "-"}</td>
+            <td><span class="tag">${s.market || "台股"}</span></td>
+            <td>${close ? close.toFixed(2) : "-"}</td>
+            <td>${ma5 ? ma5.toFixed(2) : "-"}</td>
+            <td class="${ratio >= 1.5 ? "up" : ""}">${ratio ? ratio.toFixed(2) + "x" : "-"}</td>
+            <td>${rising ? "5MA↑" : "5MA平/↓"} / ${above ? "站上5MA" : "低於5MA"}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadData() {
+      els.statusBadge.textContent = "載入資料中...";
+      try {
+        const res = await fetch(`./latest_stocks.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("JSON not found");
+        const payload = await res.json();
+        allStocks = Array.isArray(payload.data) ? payload.data : (Array.isArray(payload) ? payload : []);
+        const updated = payload.updatedAt ? payload.updatedAt.replace("T", " ").slice(0, 16) : "最新";
+        els.statusBadge.textContent = `官方盤後更新：${updated}`;
+      } catch (e) {
+        allStocks = sampleData;
+        els.statusBadge.textContent = "目前顯示範例資料（尚未讀取到 latest_stocks.json）";
+      }
+      render();
+    }
+
+    [els.volRatioInput, els.ma5RisingChk, els.aboveMa5Chk, els.searchInput].forEach(el => {
+      el.addEventListener("input", render);
+      el.addEventListener("change", render);
+    });
+    els.reloadBtn.addEventListener("click", loadData);
+    els.themeBtn.addEventListener("click", () => document.body.classList.toggle("light"));
+
+    loadData();
+  </script>
+</body>
+</html>
