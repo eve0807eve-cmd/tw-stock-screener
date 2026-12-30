@@ -149,6 +149,7 @@
       <div style="display:flex; gap:8px;">
         <button class="btn" id="reloadBtn">重新載入資料</button>
         <button class="btn" id="themeBtn">切換淺色／深色</button>
+       <button class="btn" id="copySymbolsBtn" type="button">一鍵複製代號</button>
       </div>
     </header>
 
@@ -288,6 +289,40 @@
     els.themeBtn.addEventListener("click", () => document.body.classList.toggle("light"));
 
     loadData();
+    const copySymbolsBtn = document.getElementById("copySymbolsBtn");
+  if (copySymbolsBtn) {
+    copySymbolsBtn.addEventListener("click", async () => {
+      // 從目前顯示在表格裡的每一列抓取第一欄（股票代號）
+      const rows = Array.from(document.querySelectorAll("tbody tr"));
+      const symbols = rows
+        .map(row => row.querySelector("td")?.textContent?.trim())
+        .filter(Boolean);
+
+      if (symbols.length === 0) {
+        alert("目前沒有符合條件的股票代號可複製。");
+        return;
+      }
+
+      // 以換行分隔，方便批次貼上到樹精靈或記事本
+      const textToCopy = symbols.join("\n");
+
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        const oldText = copySymbolsBtn.textContent;
+        copySymbolsBtn.textContent = `已複製 ${symbols.length} 檔 ✓`;
+        setTimeout(() => (copySymbolsBtn.textContent = oldText), 2000);
+      } catch (err) {
+        // iPhone / 舊瀏覽器備援複製方式
+        const ta = document.createElement("textarea");
+        ta.value = textToCopy;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        alert(`已複製 ${symbols.length} 檔代號！`);
+      }
+    });
+  }
   </script>
 </body>
 </html>
